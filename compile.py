@@ -163,9 +163,18 @@ def page_output_path(
     return output
 
 
-def site_output_paths(page_output_path: Collect[Path]) -> list[Path]:
+def note_output_paths(site_output_dir: Path) -> list[Path]:
+    """Copy static files from notes/ into the built site."""
+    dest = site_output_dir / "notes"
+    shutil.copytree(Path("notes"), dest)
+    return [path for path in dest.rglob("*") if path.is_file()]
+
+
+def site_output_paths(
+    page_output_path: Collect[Path], note_output_paths: list[Path]
+) -> list[Path]:
     """Every file in the built site."""
-    return list(page_output_path)
+    return list(page_output_path) + note_output_paths
 
 
 # Hamilton wires these transformations into a graph by matching each parameter name
@@ -185,6 +194,7 @@ transformations = ad_hoc_utils.create_temporary_module(
     page_prerendering_html,
     page_minified_html,
     page_output_path,
+    note_output_paths,
     site_output_paths,
 )
 driver.Builder().enable_dynamic_execution(allow_experimental_mode=True).with_modules(
